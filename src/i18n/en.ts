@@ -9,11 +9,11 @@ const en = {
     login: "Login",
   },
   hero: {
-    badge: "BORIS Beta v1.4 · Security Intelligence Platform",
+    badge: "BORIS Beta v1.45 · Security Intelligence Platform",
     title1: "Black Oracle",
     title2: "Risk Inspection System",
     subtitle: "// Not a hack. A warning.",
-    desc: "19 cross-layer analysis modules. On-chain structure decomposition, exploit chain modeling, derivatives intelligence, social intelligence, ZK analysis, autonomous radars — in one automated pipeline.",
+    desc: "20 cross-layer analysis modules. On-chain structure decomposition, exploit chain modeling, derivatives intelligence, social intelligence, ZK analysis, autonomous radars — in one automated pipeline.",
     cta1: "Start Scanning →",
     cta2: "View Architecture",
     stat1: "Analysis Layers",
@@ -50,7 +50,7 @@ const en = {
   },
   modules: {
     label: "ARCHITECTURE",
-    title: "19 Cross-Layer Analysis Modules",
+    title: "20 Cross-Layer Analysis Modules",
   },
   howItWorks: {
     label: "WORKFLOW",
@@ -58,7 +58,7 @@ const en = {
     step1title: "Submit Target",
     step1desc: "Paste GitHub repo, contract address (0x...), or explorer link. Any EVM chain.",
     step2title: "Automated Analysis",
-    step2desc: "19 layers in parallel. Static analysis, on-chain decomposition, market profiling, behavioral scoring.",
+    step2desc: "20 layers in parallel. Static analysis, on-chain decomposition, market profiling, behavioral scoring.",
     step3title: "Structured Report",
     step3desc: "Risk classification, exploit chains, governance surface, holder model, market signals — one report.",
   },
@@ -100,21 +100,21 @@ const en = {
       price: "$19",
       priceYearly: "$171",
       period: "/mo",
-      features: ["25 scans/day", "Full addresses + classification", "Risk class + governance flags", "Admin control score", "Behavioral score (aggregated)", "Audit context (presence, age, coverage)", "Discovery feed access", "Scheduled alerts (12-24h batch)", "JSON export (summary + classifications)"],
+      features: ["25 scans/day · 1 active + 2 queued", "Full addresses + classification", "2,539 Exploits DB + Foundry PoCs", "Risk class + governance flags", "Admin control score", "Audit context & Git drift", "Access to 5 live 24/7 radar streams & 20,826 audit dossiers", "JSON export (summary + classifications)"],
     },
     raw: {
       name: "RAW",
       price: "$29",
       priceYearly: "$261",
       period: "/mo",
-      features: ["50 scans/day", "Full findings list with line numbers", "Archetype + governance model", "All detectors unfiltered — technical dump", "Holders, liquidity, deployments, CEX listings", "No evaluations, no verdicts — facts only", "For those who read code, not conclusions", "JSON export (full technical data)"],
+      features: ["50 scans/day · 2 parallel workers + 3 queued", "Trending Market Scanner + LP Pool Funds Flow", "Full findings list with line numbers", "ZK Groth16 Auditor + Matrix Sandbox v16.2", "AI Cortex: JSON Dossier Interpreter [SOON v1.5]", "Archetype + governance model", "All 20 detectors unfiltered — technical dump", "Holders, liquidity, deployments, CEX listings", "JSON export (full technical data)"],
     },
     blackbox: {
       name: "BLACKBOX",
       price: "$49",
       priceYearly: "$441",
       period: "/mo",
-      features: ["Unlimited scans", "2 parallel + 5 queued", "Exploit paths + attack vectors", "Audit drift — full detailed analysis", "Behavioral score + audit mismatch", "Deploy trace analysis", "Code snippets / lines / exact logic location", "Social layer analysis", "Funds Flow Intelligence", "Continuous Radar 24/7", "DeFiLlama Protocol Scanner 24/7", "Real-time alerts on discovery", "Priority processing", "First access to all Beta features", "JSON export"],
+      features: ["Unlimited scans", "2 parallel workers + 5 queued", "Cross-Exchange Matrix (BN·OKX·BB) + Temporal ETM + Multichain Funds Flow", "Exploit paths + attack vectors", "All intelligence engines", "AI Cortex + personal Agent Swarm control [SOON v1.5]", "Audit drift — full detailed analysis", "Code snippets / lines / exact logic location", "Funds Flow Intelligence + Social Layer", "All 6 live 24/7 radar streams + instant alerts", "Full JSON export"],
     },
   },
   cta: {
@@ -263,7 +263,7 @@ const en = {
     close: "Close",
     save: "Save",
     cancel: "Cancel",
-    beta: "BETA",
+    beta: "BETA v1.45",
   },
 };
 
