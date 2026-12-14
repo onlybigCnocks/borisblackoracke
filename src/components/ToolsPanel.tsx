@@ -287,6 +287,7 @@ const ToolsPanel = () => {
       if (requestId !== ospecRequestRef.current) return;
 
       setResult(data);
+      if (data.cache?.stale) setError(isRu ? `Показан последний снимок (${data.cache.age_seconds} с); обновление выполняется.` : `Last snapshot (${data.cache.age_seconds}s); refreshing.`);
       if (data.db_stats || data.kind_stats) setOspecPoolStats(prev => ({scope: ospecStatsScope, data: {category_counts: data.category_counts ?? (prev?.scope === ospecStatsScope ? prev.data.category_counts : undefined), db_stats: data.db_stats ?? (prev?.scope === ospecStatsScope ? prev.data.db_stats : undefined), kind_stats: data.kind_stats ?? (prev?.scope === ospecStatsScope ? prev.data.kind_stats : undefined)}}));
       loadHistory(historyFilter);
     } catch (e: any) {
