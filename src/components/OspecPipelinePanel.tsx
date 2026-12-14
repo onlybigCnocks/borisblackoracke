@@ -26,7 +26,7 @@ export default function OspecPipelinePanel({ tier, isRu }: { tier?: string; isRu
     const id = ++serial.current;
     const timer = window.setTimeout(() => abort.abort(), 15000);
     try { const status = await request('status', abort.signal); if (id === serial.current) { setData(status); setError(''); } }
-    catch (e) { if (id === serial.current) { setData(null); setError(e instanceof Error ? e.message : 'Pipeline unavailable'); } }
+    catch (e) { if (id === serial.current) { setError(e instanceof Error ? e.message : 'Pipeline unavailable'); } }
     finally { window.clearTimeout(timer); }
   }
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function OspecPipelinePanel({ tier, isRu }: { tier?: string; isRu
   return <section aria-label="OSPEC pipeline control" className="w-full min-w-0 basis-full space-y-3 text-xs">
     <div className="flex flex-wrap items-center gap-2">
     <button type="button" disabled={busy || !data || !!error} onClick={() => void control()} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-bold transition-all disabled:opacity-50 ${data?.running ? 'border-green-500/70 bg-green-500/20 text-green-300' : 'border-amber-500/70 bg-amber-500/20 text-amber-300'}`}>
-      <span>{busy ? (isRu ? 'Проверка…' : 'Checking…') : !data ? (isRu ? 'Авто-Скан: статус неизвестен' : 'Auto-Scan: state unknown') : data.running ? (isRu ? '🟢 Авто-Скан: РАБОТАЕТ (⏸ Стоп)' : '🟢 Auto-Scan: ON (⏸ Pause)') : data.state.toLowerCase() === 'paused' ? (isRu ? '⏸ Авто-Скан: ПАУЗА (▶ Продолжить)' : '⏸ Auto-Scan: PAUSED (▶ Resume)') : (isRu ? '▶ Авто-Скан: запуск' : '▶ Auto-Scan: start')}</span>
+      <span>{busy ? (isRu ? 'Проверка…' : 'Checking…') : error && data ? (isRu ? '⚠ Последний статус · связь потеряна' : '⚠ Last status · connection lost') : !data ? (isRu ? 'Авто-Скан: статус неизвестен' : 'Auto-Scan: state unknown') : data.running ? (isRu ? '🟢 Авто-Скан: РАБОТАЕТ (⏸ Стоп)' : '🟢 Auto-Scan: ON (⏸ Pause)') : data.state.toLowerCase() === 'paused' ? (isRu ? '⏸ Авто-Скан: ПАУЗА (▶ Продолжить)' : '⏸ Auto-Scan: PAUSED (▶ Resume)') : (isRu ? '▶ Авто-Скан: запуск' : '▶ Auto-Scan: start')}</span>
     </button>
     <button type="button" disabled={busy} onClick={() => void refresh()} className="rounded-lg border px-2.5 py-1.5 disabled:opacity-50">{isRu ? '↻ Обновить' : '↻ Refresh'}</button>
     {data && <span className="text-muted-foreground">{isRu ? `Проверено ${count('completed')}/${count('total')} · в работе ${count('active')} · повтор ${count('retry')}` : `Scanned ${count('completed')}/${count('total')} · active ${count('active')} · retry ${count('retry')}`}</span>}

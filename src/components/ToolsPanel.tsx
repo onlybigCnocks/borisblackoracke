@@ -2270,12 +2270,12 @@ const ToolsPanel = () => {
                       className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
                     >
                       <option value="ALL">{isRu ? "🌐 Все 6 вертикалей репозиториев" : "🌐 All 6 Repository Verticals"}</option>
-                      <option value="WEB3_DEFI">⛓️ Web3 & DeFi ({fmt(result?.db_stats?.by_vertical?.WEB3_DEFI ?? 0, 0)})</option>
-                      <option value="AI_AGENTS">🤖 AI, LLM & MCP ({fmt(result?.db_stats?.by_vertical?.AI_AGENTS ?? 0, 0)})</option>
-                      <option value="STARTUP_SAAS">🚀 Startups, POS & SaaS ({fmt(result?.db_stats?.by_vertical?.STARTUP_SAAS ?? 0, 0)})</option>
-                      <option value="INFRA_CLOUD">☁️ Infra, DevOps & Cloud ({fmt(result?.db_stats?.by_vertical?.INFRA_CLOUD ?? 0, 0)})</option>
-                      <option value="QUANT_HFT">📈 Quant, Algo & HFT ({fmt(result?.db_stats?.by_vertical?.QUANT_HFT ?? 0, 0)})</option>
-                      <option value="DORK_LEAKS">🔑 Secret Dorks ({fmt(result?.db_stats?.by_vertical?.DORK_LEAKS ?? 0, 0)})</option>
+                      <option value="WEB3_DEFI">⛓️ Web3 & DeFi ({fmt((result?.db_stats ?? (ospecPoolStats?.scope === ospecStatsScope ? ospecPoolStats.data.db_stats : undefined))?.by_vertical?.WEB3_DEFI ?? 0, 0)})</option>
+                      <option value="AI_AGENTS">🤖 AI, LLM & MCP ({fmt((result?.db_stats ?? (ospecPoolStats?.scope === ospecStatsScope ? ospecPoolStats.data.db_stats : undefined))?.by_vertical?.AI_AGENTS ?? 0, 0)})</option>
+                      <option value="STARTUP_SAAS">🚀 Startups, POS & SaaS ({fmt((result?.db_stats ?? (ospecPoolStats?.scope === ospecStatsScope ? ospecPoolStats.data.db_stats : undefined))?.by_vertical?.STARTUP_SAAS ?? 0, 0)})</option>
+                      <option value="INFRA_CLOUD">☁️ Infra, DevOps & Cloud ({fmt((result?.db_stats ?? (ospecPoolStats?.scope === ospecStatsScope ? ospecPoolStats.data.db_stats : undefined))?.by_vertical?.INFRA_CLOUD ?? 0, 0)})</option>
+                      <option value="QUANT_HFT">📈 Quant, Algo & HFT ({fmt((result?.db_stats ?? (ospecPoolStats?.scope === ospecStatsScope ? ospecPoolStats.data.db_stats : undefined))?.by_vertical?.QUANT_HFT ?? 0, 0)})</option>
+                      <option value="DORK_LEAKS">🔑 Secret Dorks ({fmt((result?.db_stats ?? (ospecPoolStats?.scope === ospecStatsScope ? ospecPoolStats.data.db_stats : undefined))?.by_vertical?.DORK_LEAKS ?? 0, 0)})</option>
                     </select>
                   </div>
                 </div>
