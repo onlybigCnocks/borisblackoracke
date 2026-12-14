@@ -287,7 +287,7 @@ const ToolsPanel = () => {
       if (requestId !== ospecRequestRef.current) return;
 
       setResult(data);
-      if (data.db_stats || data.kind_stats) setOspecPoolStats(prev => ({scope: ospecStatsScope, data: {db_stats: data.db_stats ?? (prev?.scope === ospecStatsScope ? prev.data.db_stats : undefined), kind_stats: data.kind_stats ?? (prev?.scope === ospecStatsScope ? prev.data.kind_stats : undefined)}}));
+      if (data.db_stats || data.kind_stats) setOspecPoolStats(prev => ({scope: ospecStatsScope, data: {category_counts: data.category_counts ?? (prev?.scope === ospecStatsScope ? prev.data.category_counts : undefined), db_stats: data.db_stats ?? (prev?.scope === ospecStatsScope ? prev.data.db_stats : undefined), kind_stats: data.kind_stats ?? (prev?.scope === ospecStatsScope ? prev.data.kind_stats : undefined)}}));
       loadHistory(historyFilter);
     } catch (e: any) {
       if (requestId === ospecRequestRef.current) setError(e.message || "OSPEC error");
@@ -5396,8 +5396,9 @@ const ToolsPanel = () => {
                   { id: "FINTECH_ECOMM", label: isRu ? "💳 Платежи & E-Commerce" : "💳 FinTech & Payments", color: "bg-amber-500" },
                   { id: "WHITEHAT_POS_BIZ", label: isRu ? "🍔 Whitehat: POS & SaaS" : "🍔 Whitehat POS & SaaS", color: "bg-pink-500" },
                 ].map((fam) => {
-                  const fCnt = Number(result?.category_counts?.[fam.id] ?? 0);
-                  const maxFam = Math.max(1, ...Object.values(result?.category_counts || { a: 1 }).map((v: any) => Number(v || 0)));
+                  const familyCounts = result?.category_counts ?? ospecStats?.category_counts;
+                  const fCnt = Number(familyCounts?.[fam.id] ?? 0);
+                  const maxFam = Math.max(1, ...Object.values(familyCounts || { a: 1 }).map((v: any) => Number(v || 0)));
                   const barW = Math.min(100, Math.max(4, (fCnt / maxFam) * 100));
                   return (
                     <button
