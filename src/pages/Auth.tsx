@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Shield, Mail, Lock, User, ArrowRight, Terminal, AlertCircle } from "lucide-react";
 import BorisLogo from "@/components/BorisLogo";
 import { apiLogin, apiRegister, apiGoogleAuth, getSavedToken, saveAuthSession } from "@/lib/auth";
+import { demoRequest, endDemoMode, isDemoMode } from "@/lib/demo-session";
 
 const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
@@ -59,6 +60,7 @@ const Auth = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const demoParam = (params.get("demo") || "").trim();
+    if (demoParam.toLowerCase() === "blackbox" || isDemoMode()) { navigate("/demo", {replace: true}); return; }
     if (demoParam.startsWith("1") || window.location.search.includes("demo=1")) {
       handleGuestDemoLogin();
       return;
@@ -132,6 +134,7 @@ const Auth = () => {
 
     setLoading(true);
     try {
+      if (isDemoMode()) { await demoRequest("/api/demo/session", {method:"DELETE"}); endDemoMode(); }
       if (mode === "register") {
         const refCode = new URLSearchParams(window.location.search).get("ref") || undefined;
         await apiRegister(em, password, name.trim(), refCode);
@@ -222,7 +225,8 @@ const Auth = () => {
           </button>
         </div>
 
-        {/* 1-Click Guest Demo Login Button */}
+        <button type="button" onClick={() => navigate("/demo")} className="btn-action mb-3 w-full rounded-xl px-4 py-3 font-mono text-xs font-bold">{isRu ? "BLACKBOX Демо — отдельная сессия без регистрации" : "BLACKBOX Demo — private visitor session, no registration"}</button>
+        {/* Legacy guest demo remains separate from BLACKBOX visitor sessions. */}
         <button
           type="button"
           disabled={loading}

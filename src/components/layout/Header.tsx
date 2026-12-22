@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Menu, X, User, Palette } from "lucide-react";
 import BorisLogo from "../BorisLogo";
 import { getSavedUser, type BorisUser } from "@/lib/auth";
+import { isDemoMode } from "@/lib/demo-session";
 
 export type BorisTheme = "crimson" | "mono" | "emerald" | "light";
 
@@ -65,6 +66,7 @@ const Header = () => {
 
   const scrollToScanner = () => {
     setOpen(false);
+    if (isDemoMode() || location.pathname === "/demo") { navigate("/demo"); return; }
     if (location.pathname !== "/") {
       navigate("/");
       setTimeout(() => {
@@ -75,7 +77,10 @@ const Header = () => {
     }
   };
 
-  const navLinks = [
+  const navLinks = isDemoMode() || location.pathname === "/demo" ? [
+    { type: "link" as const, to: "/demo", label: "BLACKBOX Demo" },
+    { type: "link" as const, to: "/about", label: t("nav.about") },
+  ] : [
     { type: "action" as const, action: scrollToScanner, label: t("nav.scanner") },
     { type: "link" as const, to: "/dashboard", label: isRu ? "Терминал / Радары" : "Terminal / Radars" },
     { type: "link" as const, to: "/pricing", label: t("nav.pricing") },
@@ -166,7 +171,7 @@ const Header = () => {
 
           {user ? (
             <Link
-              to="/dashboard"
+              to={isDemoMode() || location.pathname === "/demo" ? "/demo" : "/dashboard"}
               className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-primary transition-all hover:bg-primary/20 md:px-3.5"
             >
               <User size={14} />
@@ -233,7 +238,7 @@ const Header = () => {
             ))}
           </div>
           <Link
-            to={user ? "/dashboard" : "/auth"}
+            to={isDemoMode() || location.pathname === "/demo" ? "/demo" : user ? "/dashboard" : "/auth"}
             onClick={() => setOpen(false)}
             className="block py-3 font-mono text-sm font-semibold text-primary"
           >

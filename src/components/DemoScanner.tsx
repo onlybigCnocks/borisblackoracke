@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { CheckCircle, Send, ShieldAlert, Lock, Sparkles, Terminal, Download, Layers, Users, Code, Activity } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { getSavedToken, getSavedUser, getScanExportUrl } from "@/lib/auth";
+import { isDemoMode } from "@/lib/demo-session";
 import { publicEngineDetail, publicProgressEvent, publicProgressStep } from "@/lib/public-progress";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://api.black-oracle.com";
@@ -229,6 +230,7 @@ function isValidTarget(input: string): boolean {
 }
 
 function clearPersistence() {
+  if (isDemoMode()) return;
   localStorage.removeItem(LS_TASK_ID);
   localStorage.removeItem(LS_INPUT);
   localStorage.removeItem(LS_START_TIME);
@@ -264,12 +266,14 @@ const SEVERITY_BADGE: Record<string, string> = {
 
 // --- Component ---
 
-const DemoScanner = () => {
+const DemoScanner = ({ maxParallel }: { maxParallel?: number } = {}) => {
   const { i18n } = useTranslation();
   const isRu = i18n.language === "ru";
+  // Never restore, overwrite or poll a paid user's persisted scanner slots in visitor mode.
+  const demoVisitor = isDemoMode();
 
   const [userTier, setUserTier] = useState<string>(() => (getSavedUser()?.tier || "GUEST").toUpperCase());
-  const maxWorkers = userTier === "BLACKBOX" || userTier === "RAW" ? 2 : 1;
+  const maxWorkers = demoVisitor ? Math.max(1, Math.min(2, maxParallel || 1)) : userTier === "BLACKBOX" || userTier === "RAW" ? 2 : 1;
 
   const [input, setInput] = useState("");
   const [state, setState] = useState<ScanState>("idle");
@@ -294,6 +298,7 @@ const DemoScanner = () => {
 
 
   const saveActiveScans = useCallback((slots: ActiveScanSlot[]) => {
+    if (isDemoMode()) return;
     if (slots.length === 0) {
       localStorage.removeItem(LS_ACTIVE_SCANS);
       clearPersistence();
@@ -305,6 +310,7 @@ const DemoScanner = () => {
   // Restore persisted scan(s) or prefilled target on mount
   useEffect(() => {
     const prefill = localStorage.getItem("boris_prefill_target");
+    if (isDemoMode()) return;
     if (prefill) {
       localStorage.removeItem("boris_prefill_target");
       setInput(prefill);
@@ -398,12 +404,13 @@ const DemoScanner = () => {
       }
       const res = await fetch(`${API_BASE}/api/demo-scan`, {
         method: "POST",
+        credentials: isDemoMode() ? "include" : "same-origin",
         headers,
         body: JSON.stringify({ target: trimmed }),
       });
       if (res.status === 429) {
         setErrorMsg(
-            (isRu
+            isDemoMode() ? (isRu ? "Квота этой демо-сессии исчерпана. Проверьте лимиты выше." : "This visitor session quota has been reached. See session limits above.") : (isRu
               ? "Лимит сканов или параллельных воркеров исчерпан. Повысьте тариф для расширения квоты."
               : "Scan quota or parallel worker limit reached. Upgrade tier for more capacity.")
         );
@@ -480,7 +487,7 @@ const DemoScanner = () => {
           continue;
         }
         try {
-          const res = await fetch(`${API_BASE}/api/demo-scan/status/${slot.taskId}`, { headers: pollHeaders });
+          const res = await fetch(`${API_BASE}/api/demo-scan/status/${slot.taskId}`, { headers: pollHeaders, credentials: isDemoMode() ? "include" : "same-origin" });
           if (!res.ok) {
             remaining.push(slot);
             continue;
@@ -768,7 +775,7 @@ const DemoScanner = () => {
       )}
 
       {/* Result — Compact Teaser + Deep Dossier */}
-      {result && <><AddToWatchlistButton target={result.target} chain={result.deep_dossier?.detected_chain} label={result.project} /><ResultTeaser result={result} isRu={isRu} taskId={taskId} /></>}
+      {result && <>{!demoVisitor && <AddToWatchlistButton target={result.target} chain={result.deep_dossier?.detected_chain} label={result.project} />}<ResultTeaser result={result} isRu={isRu} taskId={taskId} /></>}
     </section>
   );
 };
@@ -1061,7 +1068,7 @@ export function ResultTeaser({ result, isRu, taskId }: { result: DemoScanResult;
                     : "Engineering Surface Decomposition (8 Layers)"}
                 </span>
               </div>
-              {taskId && result.deep_dossier.download_allowed ? (
+              {!isDemoMode() && taskId && result.deep_dossier.download_allowed ? (
                 <a
                   href={getScanExportUrl(taskId)}
                   target="_blank"
@@ -1352,7 +1359,7 @@ export function ResultTeaser({ result, isRu, taskId }: { result: DemoScanResult;
         )}
 
         {/* CTA */}
-        {result.deep_dossier?.viewer_tier === "BLACKBOX" || result.deep_dossier?.viewer_tier === "RAW" ? (
+        {isDemoMode() ? <p className="text-sm text-muted-foreground">{isRu ? "Демонстрационный отчёт · экспорт и Telegram недоступны" : "Demo report · export and Telegram unavailable"}</p> : result.deep_dossier?.viewer_tier === "BLACKBOX" || result.deep_dossier?.viewer_tier === "RAW" ? (
           <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-5 text-center">
             <p className="font-mono text-xs text-emerald-300 mb-1 font-semibold">
               {isRu
@@ -1360,7 +1367,7 @@ export function ResultTeaser({ result, isRu, taskId }: { result: DemoScanResult;
                 : `⚡ Full Engineering Access (${result.deep_dossier.viewer_tier}) Active — all condition chains, ABI privileges, file:line traces & snippets unlocked.`}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-              {taskId && (
+              {!isDemoMode() && taskId && (
                 <a
                   href={getScanExportUrl(taskId)}
                   target="_blank"
