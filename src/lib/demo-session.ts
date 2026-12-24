@@ -35,19 +35,24 @@ export async function readDemoSession(init: RequestInit = {}) {
  if (!session || !["active", "queued", "expired"].includes(session.state)) throw new Error("Invalid demo session response");
  return session;
 }
-export function hasLeadingZeroBits(bytes: Uint8Array, difficulty: number) {
- for (let bit = 0; bit < difficulty; bit++) if ((bytes[bit >> 3] & (1 << (7 - (bit & 7)))) !== 0) return false;
- return true;
-}
-export async function solveDemoChallenge(challenge: {id: string; prefix: string; difficulty: number}, signal?: AbortSignal) {
+export {hasLeadingZeroBits} from './demo-pow';
+export async function solveDemoChallenge(challenge: {id: string; prefix: string; difficulty: number}, signal?: AbortSignal):Promise<string> {
  if (!challenge.id || typeof challenge.prefix !== "string" || !Number.isInteger(challenge.difficulty) || challenge.difficulty < 1 || challenge.difficulty > 22) throw new Error("Unsupported demo challenge");
- const encoder = new TextEncoder();
- for (let nonce = 0; ; nonce++) {
-  signal?.throwIfAborted();
-  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(`${challenge.prefix}:${nonce}`)));
-  if (hasLeadingZeroBits(hash, challenge.difficulty)) return String(nonce);
-  if (nonce % 256 === 0) await new Promise(resolve => setTimeout(resolve, 0));
- }
+ signal?.throwIfAborted();
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker(new URL('./demo-pow.worker.ts',import.meta.url),{type:'module'});
+  const cleanup=()=>{worker.terminate();clearTimeout(timer);signal?.removeEventListener('abort',abort);};
+  const abort=()=>{cleanup();reject(signal?.reason || new DOMException('Aborted','AbortError'));};
+  const timer=setTimeout(()=>{cleanup();reject(new Error('Browser verification timed out; please retry'));},95000);
+  worker.onmessage=(event:MessageEvent<{nonce?:string;error?:string}>)=>{
+   cleanup();if(event.data.error)reject(new Error(event.data.error));
+   else if(typeof event.data.nonce==='string' && /^\d+$/.test(event.data.nonce))resolve(event.data.nonce);
+   else reject(new Error('Invalid browser verification result'));
+  };
+  worker.onerror=()=>{cleanup();reject(new Error('Browser verification worker unavailable; please retry'));};
+  signal?.addEventListener('abort',abort,{once:true});
+  worker.postMessage(challenge);
+ });
 }
 export async function createDemoSession(signal?: AbortSignal) {
  // An existing HttpOnly visitor cookie is reused without issuing another challenge.

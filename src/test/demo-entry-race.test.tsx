@@ -1,0 +1,22 @@
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,act,cleanup} from '@testing-library/react';
+import {MemoryRouter} from 'react-router-dom';
+import DemoBlackbox from '@/pages/DemoBlackbox';
+import {createDemoSession,readDemoSession} from '@/lib/demo-session';
+vi.mock('@/components/DemoScanner',()=>({default:()=> <div>Scanner ready</div>}));
+vi.mock('@/components/DemoToolsPanel',()=>({default:()=>null}));
+vi.mock('react-i18next',()=>({useTranslation:()=>({i18n:{language:'en'}})}));
+vi.mock('@/lib/auth',()=>({apiGetMe:vi.fn(async()=>({user:{is_demo:true}}))}));
+vi.mock('@/lib/demo-session',async original=>({...await original<typeof import('@/lib/demo-session')>(),createDemoSession:vi.fn(),readDemoSession:vi.fn()}));
+afterEach(()=>{cleanup();vi.useRealTimers();vi.clearAllMocks();localStorage.clear();});
+it('does not poll expired status over an unfinished fresh-browser challenge',async()=>{
+ vi.useFakeTimers();let finish!:(v:any)=>void;
+ vi.mocked(createDemoSession).mockImplementation(()=>new Promise(resolve=>{finish=resolve}));
+ vi.mocked(readDemoSession).mockResolvedValue({state:'expired',capabilities:{},limits:{},usage:{}});
+ render(<MemoryRouter><DemoBlackbox/></MemoryRouter>);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(20000)});
+ expect(readDemoSession).not.toHaveBeenCalled();
+ expect(screen.getByText('Checking browser and requesting a visitor session…')).toBeInTheDocument();
+ await act(async()=>finish({state:'active',capabilities:{scan:true},limits:{},usage:{}}));
+ expect(screen.getByText('Scanner ready')).toBeInTheDocument();
+});

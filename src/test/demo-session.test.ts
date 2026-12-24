@@ -19,7 +19,8 @@ it("demo requests always include cookies and exclude Authorization",async()=>{
 });
 it("solves the exact prefix colon decimal nonce SHA-256 contract",async()=>{
  vi.stubGlobal("crypto",webcrypto); vi.stubGlobal("TextEncoder",NodeTextEncoder);
- const nonce=await solveDemoChallenge({id:"test",prefix:"blackbox-fixture",difficulty:8});
+ const {findDemoNonce}=await import("@/lib/demo-pow");
+ const nonce=String(findDemoNonce("blackbox-fixture",8,0,100000));
  const digest=new Uint8Array(await webcrypto.subtle.digest("SHA-256",new NodeTextEncoder().encode(`blackbox-fixture:${nonce}`)));
  expect(hasLeadingZeroBits(digest,8)).toBe(true); expect(nonce).toMatch(/^\d+$/);
 });
