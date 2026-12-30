@@ -169,7 +169,7 @@ export async function apiGetMe(options: { strict?: boolean; signal?: AbortSignal
     });
     if (!res.ok) throw Object.assign(new Error(`Profile HTTP ${res.status}`), { status: res.status });
     const data = await res.json();
-    if (!data?.user || typeof data.user.capabilities?.private_console !== "boolean") {
+    if (!data?.user || typeof data.user.id !== "string" || !data.user.capabilities || typeof data.user.capabilities !== "object") {
       throw new Error("Invalid entitlement response");
     }
     return data;
