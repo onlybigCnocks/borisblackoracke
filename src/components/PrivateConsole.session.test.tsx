@@ -25,11 +25,19 @@ it('rejects an in-flight admission when permission is revoked',async()=>{
  identity.capability=false;await act(async()=>window.dispatchEvent(new Event('boris-auth-change')));
  await act(async()=>finish(new Response('{}',{status:200})));expect(screen.queryByTitle('Private console')).not.toBeInTheDocument();
 });
-it('closes on verification failure and permits a subsequent explicit retry',async()=>{
- await open();identity.pending=Promise.reject(new Error('network failure'));
+it('suspends on transport failure and restores the same frame after retry',async()=>{
+ vi.useFakeTimers();const frame=await open();identity.pending=Promise.reject(new TypeError('Failed to fetch'));
+ await act(async()=>window.dispatchEvent(new Event('focus')));expect(screen.getByTitle('Private console')).toBe(frame);expect(frame).not.toBeVisible();
+ identity.pending=null;await act(async()=>vi.advanceTimersByTimeAsync(5000));
+ expect(screen.getByTitle('Private console')).toBe(frame);expect(frame).toBeVisible();
+});
+it('renews private cookie without rebuilding the frame',async()=>{
+ vi.useFakeTimers();const frame=await open();await act(async()=>vi.advanceTimersByTimeAsync(300000));
+ expect(fetch).toHaveBeenCalledTimes(2);expect(screen.getByTitle('Private console')).toBe(frame);
+});
+it('removes the frame on confirmed authentication rejection',async()=>{
+ await open();identity.pending=Promise.reject(Object.assign(new Error('denied'),{status:403}));
  await act(async()=>window.dispatchEvent(new Event('focus')));expect(screen.queryByTitle('Private console')).not.toBeInTheDocument();
- identity.pending=null;await act(async()=>window.dispatchEvent(new Event('focus')));
- await act(async()=>fireEvent.click(screen.getByRole('button',{name:'Private console'})));expect(screen.getByTitle('Private console')).toBeInTheDocument();
 });
 it('focus during successful open does not discard admission',async()=>{
  let finish!:(v:any)=>void;vi.stubGlobal('fetch',vi.fn(()=>new Promise(r=>finish=r)));

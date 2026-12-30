@@ -155,11 +155,25 @@ export async function apiGoogleAuth(payload: { credential?: string; access_token
   return data as { token: string; user: BorisUser };
 }
 
-export async function apiGetMe(): Promise<{
+export async function apiGetMe(options: { strict?: boolean; signal?: AbortSignal } = {}): Promise<{
   user: BorisUser;
   scans: BorisScanRecord[];
   watchlist?: BorisWatchlistItem[];
 }> {
+  // Entitlement checks must never turn transport failures into a cached denial.
+  if (options.strict) {
+    const token = getSavedToken();
+    if (!token) throw Object.assign(new Error("Not authenticated"), { status: 401 });
+    const res = await fetch(`${API_BASE}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: options.signal,
+    });
+    if (!res.ok) throw Object.assign(new Error(`Profile HTTP ${res.status}`), { status: res.status });
+    const data = await res.json();
+    if (!data?.user || typeof data.user.capabilities?.private_console !== "boolean") {
+      throw new Error("Invalid entitlement response");
+    }
+    return data;
+  }
   if (isDemoMode()) {
     const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include", headers: {}, cache: "no-store" });
     const data = await res.json().catch(() => null);
